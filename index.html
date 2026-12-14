@@ -422,15 +422,61 @@ h3{font-size:clamp(20px,1.8vw,24px);font-weight:700;letter-spacing:-.02em;line-h
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(36px,5vw,52px)}
 .cta-row p{color:var(--mute);font-size:15px}
 
-/* 8. Isi paket */
-.cap{width:100%;border-collapse:collapse;margin-top:clamp(32px,4vw,48px);font-size:16px}
-.cap th,.cap td{padding:16px 14px;text-align:left;border-bottom:1px solid var(--line)}
-.cap thead th{font-size:15px;color:var(--mute);font-weight:650;border-bottom:2px solid var(--ink)}
-.cap thead th:last-child,.cap td:last-child{color:var(--o-ink);font-weight:700}
-.cap tbody th{font-weight:650}
-.cap td{font-weight:550}
-.notes-list{margin:20px 0 0;padding:0 0 0 20px;color:var(--mute);font-size:15px;display:grid;gap:6px;max-width:80ch}
-@media(max-width:640px){.cap{font-size:14px}.cap th,.cap td{padding:12px 8px}}
+/* 8. Isi paket: tangga isometrik, makin tinggi anak tangganya makin besar paketnya.
+   Tangga digambar sebagai SVG statis (viewBox 680 x 892). Kartu memakai satuan --u = 1/680 lebar panggung,
+   jadi kartu dan tangga mengecil bersama. Di bawah 680px kartu turun jadi daftar di bawah gambar. */
+.stair-grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,680px);grid-template-rows:1fr auto auto 1fr;grid-template-areas:". st" "hd st" "nt st" ". st";column-gap:clamp(24px,3.4vw,48px)}
+.stair-head{grid-area:hd}
+.stairs{grid-area:st;position:relative;container-type:inline-size;--u:calc(100cqw / 680)}
+.st-art{position:relative}
+.st-svg{display:block;width:100%;height:auto;overflow:visible}
+.st-pills{display:none}
+.tiers{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
+.tier{position:absolute;left:calc(var(--x) * var(--u));bottom:calc(var(--b) * var(--u));width:calc(216 * var(--u));padding:calc(16 * var(--u)) calc(18 * var(--u)) calc(17 * var(--u));border-radius:calc(20 * var(--u));background:#fff;box-shadow:0 calc(26 * var(--u)) calc(44 * var(--u)) calc(-24 * var(--u)) rgba(122,26,4,.5);pointer-events:auto}
+.tier.best{box-shadow:0 0 0 2px var(--o),0 calc(26 * var(--u)) calc(44 * var(--u)) calc(-24 * var(--u)) rgba(122,26,4,.5)}
+.tier h3{font-size:calc(22 * var(--u));font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.tier .cube{display:none}
+.tier ul{list-style:none;margin:calc(10 * var(--u)) 0 0;padding:0;display:grid;gap:calc(7 * var(--u))}
+.tier li{display:flex;align-items:center;gap:calc(9 * var(--u));font-size:calc(14.5 * var(--u));line-height:1.25;color:var(--ink2);white-space:nowrap}
+.tier li svg{flex:none;width:calc(17 * var(--u));height:calc(17 * var(--u));fill:none;stroke:var(--o);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ribbon{position:absolute;top:calc(-14 * var(--u));right:calc(16 * var(--u));padding:calc(6 * var(--u)) calc(12 * var(--u));border-radius:calc(10 * var(--u));background:var(--ink);color:#fff;font-size:calc(12 * var(--u));font-weight:800;line-height:1.2;text-transform:uppercase;letter-spacing:.03em;rotate:-4deg}
+.t1{--ct:#fff;--cl:#f3e6df;--cr:#e6d2c7}.t2{--ct:#ffe6db;--cl:#ffc7b0;--cr:#ffa98a}.t3{--ct:#ff7f52;--cl:#f0501d;--cr:#c9330d}
+.cube path{stroke:rgba(122,26,4,.22);stroke-width:.8;stroke-linejoin:round}
+.cube path:nth-child(1){fill:var(--ct)}.cube path:nth-child(2){fill:var(--cl)}.cube path:nth-child(3){fill:var(--cr)}
+.st-notes{grid-area:nt;list-style:none;margin:clamp(24px,3vw,36px) 0 0;padding:0;display:grid;gap:10px;color:var(--mute);font-size:15.5px;line-height:1.5;max-width:46ch}
+.st-notes>li{position:relative;padding-left:18px}
+.st-notes>li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--o)}
+.st-notes>.st-plat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--ink2);font-weight:600}
+.st-notes>.st-plat::before{display:none}
+.st-plat>span{position:relative}
+.st-plat>span::before{content:"";position:absolute;left:-18px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--o)}
+.plats.mini li{width:32px;height:32px;margin-left:-7px;box-shadow:0 0 0 2px var(--cream),0 6px 12px -6px rgba(90,10,0,.45)}
+.plats.mini li:first-child{margin-left:0}
+.plats.mini .pl{width:17px;height:17px}
+/* browser tanpa container query (mis. iOS 15): --u dihitung dari lebar layar */
+@supports not (width:1cqw){
+  .stairs{--u:calc(min(min(90vw, 1200px) - 300px - clamp(24px, 3.4vw, 48px), 680px) / 680)}
+  @media(max-width:1100px){.stairs{--u:calc(min(100vw - 2 * max(5vw, 16px), 680px) / 680)}}
+}
+@media(max-width:1100px){
+  .stair-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"hd" "st" "nt"}
+  .stairs{justify-self:center;width:min(100%,680px);margin-top:clamp(24px,4vw,40px)}
+  .st-notes{max-width:62ch}
+}
+@media(max-width:680px){
+  .st-art{margin-top:calc(-150 * var(--u));pointer-events:none}
+  .st-pills{display:block;position:absolute;inset:0}
+  .st-pills span{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));translate:-50% -50%;padding:5px 11px;border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:750;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 1px rgba(122,26,4,.1),0 8px 16px -8px rgba(122,26,4,.55)}
+  .tiers{position:static;display:grid;gap:14px;margin-top:8px;pointer-events:auto}
+  .tier{position:relative;left:auto;bottom:auto;width:auto;padding:18px 20px 19px;border-radius:22px;box-shadow:0 18px 36px -26px rgba(122,26,4,.5)}
+  .tier.best{box-shadow:0 0 0 2px var(--o),0 18px 36px -26px rgba(122,26,4,.5)}
+  .tier h3{display:flex;align-items:center;gap:10px;font-size:21px}
+  .tier .cube{display:block;flex:none;width:22px;height:22px}
+  .tier ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:9px 16px;margin-top:12px}
+  .tier li{gap:9px;font-size:15px}
+  .tier li svg{width:18px;height:18px}
+  .ribbon{top:-12px;right:16px;padding:6px 11px;border-radius:9px;font-size:12px}
+}
 
 /* 9. Harga: pilih bayar bulanan atau tahunan; harga di tiap kartu ikut berganti */
 .price-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 40px}
@@ -586,6 +632,22 @@ h3{font-size:clamp(20px,1.8vw,24px);font-weight:700;letter-spacing:-.02em;line-h
 .js .plat:not(.in) .pc4{transform:translate3d(32px,-40px,-48px) rotateY(-22deg)}
 .js .plat:not(.in) .pc5{transform:translate3d(40px,-50px,-60px) rotateY(-22deg)}
 .js .plat .pc1{transition-delay:.1s,0s}.js .plat .pc2{transition-delay:.2s,0s}.js .plat .pc3{transition-delay:.3s,0s}.js .plat .pc4{transition-delay:.4s,0s}.js .plat .pc5{transition-delay:.5s,0s}
+/* Tangga: sebelum terlihat, tiap anak tangga rata dengan lantai; lalu naik satu per satu dan kartunya mendarat */
+.js .stairs:not(.in) .stp{transform:translateY(var(--h))}
+.js .stairs .stp{transition:transform var(--rt,.9s) cubic-bezier(.2,.75,.15,1) var(--rd,0s)}
+.js .stairs .s1{--rt:.75s}.js .stairs .s2{--rd:.12s;--rt:.9s}.js .stairs .s3{--rd:.24s;--rt:1.05s}
+.js .stairs:not(.in) .tier,.js .stairs:not(.in) .st-pills span{opacity:0;transform:translateY(calc(-22 * var(--u)))}
+.js .stairs .tier,.js .stairs .st-pills span{transition:opacity .5s var(--cd,0s),transform .75s cubic-bezier(.2,.75,.15,1) var(--cd,0s)}
+.js .stairs .t1,.js .st-pills span:nth-child(1){--cd:.6s}.js .stairs .t2,.js .st-pills span:nth-child(2){--cd:.78s}.js .stairs .t3,.js .st-pills span:nth-child(3){--cd:.96s}
+.js .stairs:not(.in) .ribbon{scale:0}
+.js .stairs .ribbon{transition:scale .45s cubic-bezier(.3,1.6,.5,1) 1.45s}
+}
+/* Arahkan kursor ke kartu atau anak tangganya: anak tangga itu naik sedikit bersama kartunya */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.stl{transition:transform .45s cubic-bezier(.2,.75,.15,1)}
+.stairs .tier,.js .stairs .tier{transition:opacity .5s var(--cd,0s),transform .75s cubic-bezier(.2,.75,.15,1) var(--cd,0s),translate .45s cubic-bezier(.2,.75,.15,1)}
+.stairs:has(.t1:hover,.s1:hover) .s1 .stl,.stairs:has(.t2:hover,.s2:hover) .s2 .stl,.stairs:has(.t3:hover,.s3:hover) .s3 .stl{transform:translateY(-16px)}
+.stairs:has(.t1:hover,.s1:hover) .t1,.stairs:has(.t2:hover,.s2:hover) .t2,.stairs:has(.t3:hover,.s3:hover) .t3{translate:0 calc(-16 * var(--u))}
 }
 @keyframes lineUp{from{transform:translateY(105%)}}
 @keyframes softUp{from{opacity:0;transform:translateY(18px)}}
@@ -805,25 +867,85 @@ h3{font-size:clamp(20px,1.8vw,24px);font-weight:700;letter-spacing:-.02em;line-h
   </div>
 </section>
 
-<!-- 8. Isi paket -->
+<!-- 8. Isi paket: tangga 3D, naik paket naik kapasitas -->
 <section class="band cream" id="paket">
-  <div class="wrap">
-    <h2>Isi tiap paket.</h2>
-    <p class="lead">Pilih berdasarkan jumlah brand dan orang di timmu.</p>
-    <table class="cap">
-      <thead><tr><th scope="col">Kapasitas</th><th scope="col">Creator</th><th scope="col">Business</th><th scope="col">Agency</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Brand / social set</th><td>1 brand</td><td>3 brand</td><td>15 brand</td></tr>
-        <tr><th scope="row">Team pool</th><td>—</td><td>10 orang</td><td>50 orang</td></tr>
-        <tr><th scope="row">Platform yang didukung</th><td>5 platform</td><td>5 platform</td><td>5 platform</td></tr>
-        <tr><th scope="row">Penyimpanan media</th><td>5 GB</td><td>25 GB</td><td>50 GB</td></tr>
-        <tr><th scope="row">Upload per bulan</th><td>10 GB</td><td>25 GB</td><td>50 GB</td></tr>
-      </tbody>
-    </table>
-    <ul class="notes-list">
-      <li>Ukuran file maksimal di semua paket: 1 GB per posting, 5 GB di library.</li>
+  <div class="wrap stair-grid">
+    <div class="stair-head">
+      <h2>Isi tiap paket.</h2>
+      <p class="lead">Pilih berdasarkan jumlah brand dan orang di timmu.</p>
+    </div>
+    <div class="stairs anim">
+      <div class="st-art">
+        <svg class="st-svg" viewBox="0 0 680 892" aria-hidden="true" focusable="false">
+        <defs>
+        <linearGradient id="stg0l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8efea"/><stop offset="1" stop-color="#efe0d8"/></linearGradient>
+        <linearGradient id="stg0r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eddcd2"/><stop offset="1" stop-color="#e2cbbf"/></linearGradient>
+        <linearGradient id="stg1l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0bc"/><stop offset="1" stop-color="#ffc2a8"/></linearGradient>
+        <linearGradient id="stg1r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb596"/><stop offset="1" stop-color="#ffa17e"/></linearGradient>
+        <linearGradient id="stg2l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4561f"/><stop offset="1" stop-color="#e84718"/></linearGradient>
+        <linearGradient id="stg2r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d33a11"/><stop offset="1" stop-color="#bf2f0b"/></linearGradient>
+        <radialGradient id="stsh"><stop offset="0" stop-color="#7a1a04" stop-opacity=".26"/><stop offset=".55" stop-color="#7a1a04" stop-opacity=".1"/><stop offset="1" stop-color="#7a1a04" stop-opacity="0"/></radialGradient>
+        <clipPath id="stc0"><polygon points="22,760 22,646 174.4,558 326.8,646 326.8,760 174.4,848"/></clipPath>
+        <clipPath id="stc1"><polygon points="174.4,672 174.4,438 326.8,350 479.2,438 479.2,672 326.8,760"/></clipPath>
+        <clipPath id="stc2"><polygon points="326.8,584 326.8,220 479.2,132 631.6,220 631.6,584 479.2,672"/></clipPath>
+        <symbol id="si-brand" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/></symbol>
+        <symbol id="si-team" viewBox="0 0 24 24"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M15.5 4.1a3.5 3.5 0 0 1 0 6.8"/></symbol>
+        <symbol id="si-store" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+        <symbol id="si-up" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+        </defs>
+        <ellipse class="st-ground" cx="366.7" cy="695.0" rx="352" ry="128" transform="rotate(-30 366.7 695.0)" fill="url(#stsh)"/>
+        <g class="s3" clip-path="url(#stc2)"><g class="stp" style="--h:320px"><g class="stl">
+        <polygon points="326.8,264 479.2,352 479.2,716 326.8,628" fill="url(#stg2l)"/>
+        <polygon points="479.2,352 631.6,264 631.6,628 479.2,716" fill="url(#stg2r)"/>
+        <polygon points="326.8,264 479.2,176 631.6,264 479.2,352" fill="#ff7f52" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="479.2" y1="352" x2="479.2" y2="672" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+        </g></g></g>
+        <g class="s2" clip-path="url(#stc1)"><g class="stp" style="--h:190px"><g class="stl">
+        <polygon points="174.4,482 326.8,570 326.8,804 174.4,716" fill="url(#stg1l)"/>
+        <polygon points="326.8,570 479.2,482 479.2,716 326.8,804" fill="url(#stg1r)"/>
+        <polygon points="174.4,482 326.8,394 479.2,482 326.8,570" fill="#ffe6db" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="326.8" y1="570" x2="326.8" y2="760" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+        </g></g></g>
+        <g class="s1" clip-path="url(#stc0)"><g class="stp" style="--h:70px"><g class="stl">
+        <polygon points="22,690 174.4,778 174.4,892 22,804" fill="url(#stg0l)"/>
+        <polygon points="174.4,778 326.8,690 326.8,804 174.4,892" fill="url(#stg0r)"/>
+        <polygon points="22,690 174.4,602 326.8,690 174.4,778" fill="#ffffff" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="174.4" y1="778" x2="174.4" y2="848" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+        </g></g></g>
+        </svg>
+        <div class="st-pills" aria-hidden="true" data-no-i18n><span style="--x:174.4;--y:690">Creator</span><span style="--x:326.8;--y:482">Business</span><span style="--x:479.2;--y:264">Agency</span></div>
+      </div>
+      <ol class="tiers">
+        <li class="tier t1" style="--x:66.4;--b:278"><h3><svg class="cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20.6 7.5 12 12.4 3.4 7.5z"/><path d="M3.4 7.5 12 12.4v9.4l-8.6-4.9z"/><path d="M20.6 7.5 12 12.4v9.4l8.6-4.9z"/></svg>Creator</h3>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#si-brand"/></svg>1 brand</li>
+            <li><svg aria-hidden="true"><use href="#si-team"/></svg>Tanpa team pool</li>
+            <li><svg aria-hidden="true"><use href="#si-store"/></svg>5 GB penyimpanan</li>
+            <li><svg aria-hidden="true"><use href="#si-up"/></svg>Upload 10 GB/bulan</li>
+          </ul>
+        </li>
+        <li class="tier t2 best" style="--x:218.8;--b:486"><h3><svg class="cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20.6 7.5 12 12.4 3.4 7.5z"/><path d="M3.4 7.5 12 12.4v9.4l-8.6-4.9z"/><path d="M20.6 7.5 12 12.4v9.4l8.6-4.9z"/></svg>Business</h3><span class="ribbon">Paling hemat</span>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#si-brand"/></svg>3 brand</li>
+            <li><svg aria-hidden="true"><use href="#si-team"/></svg>10 orang di tim</li>
+            <li><svg aria-hidden="true"><use href="#si-store"/></svg>25 GB penyimpanan</li>
+            <li><svg aria-hidden="true"><use href="#si-up"/></svg>Upload 25 GB/bulan</li>
+          </ul>
+        </li>
+        <li class="tier t3" style="--x:371.2;--b:704"><h3><svg class="cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20.6 7.5 12 12.4 3.4 7.5z"/><path d="M3.4 7.5 12 12.4v9.4l-8.6-4.9z"/><path d="M20.6 7.5 12 12.4v9.4l8.6-4.9z"/></svg>Agency</h3>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#si-brand"/></svg>15 brand</li>
+            <li><svg aria-hidden="true"><use href="#si-team"/></svg>50 orang di tim</li>
+            <li><svg aria-hidden="true"><use href="#si-store"/></svg>50 GB penyimpanan</li>
+            <li><svg aria-hidden="true"><use href="#si-up"/></svg>Upload 50 GB/bulan</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+    <ul class="st-notes">
+      <li class="st-plat"><span>Semua paket mendukung 5 platform.</span><ul class="plats mini" aria-label="Platform yang didukung"><li><i class="pl lg-instagram"></i><span class="vh">Instagram</span></li><li><i class="pl lg-tiktok"></i><span class="vh">TikTok</span></li><li><i class="pl lg-youtube"></i><span class="vh">YouTube</span></li><li><i class="pl lg-facebook"></i><span class="vh">Facebook</span></li><li><i class="pl lg-threads"></i><span class="vh">Threads</span></li></ul></li>
+      <li>Ukuran file maksimal di semua paket: 1&nbsp;GB per posting, 5&nbsp;GB di library.</li>
       <li>Team pool menghitung orang unik selain Owner di semua brand, termasuk undangan yang belum diterima.</li>
-      <li>Paket berbayar dibayar sekali, tanpa perpanjangan otomatis.</li>
     </ul>
   </div>
 </section>
@@ -1111,17 +1233,20 @@ h3{font-size:clamp(20px,1.8vw,24px);font-weight:700;letter-spacing:-.02em;line-h
  "Mulai di paket Creator, bisa upgrade kapan saja.": "Start on the Creator plan and upgrade anytime.",
  "Isi tiap paket.": "What's in each plan.",
  "Pilih berdasarkan jumlah brand dan orang di timmu.": "Choose based on how many brands and people are on your team.",
- "Kapasitas": "Capacity",
  "3 brand": "3 brands",
  "15 brand": "15 brands",
- "10 orang": "10 people",
- "50 orang": "50 people",
- "5 platform": "5 platforms",
- "Penyimpanan media": "Media storage",
- "Upload per bulan": "Uploads per month",
- "Ukuran file maksimal di semua paket: 1 GB per posting, 5 GB di library.": "Maximum file size on every plan: 1 GB per post, 5 GB in the library.",
+ "Tanpa team pool": "No team pool",
+ "10 orang di tim": "10 team members",
+ "50 orang di tim": "50 team members",
+ "5 GB penyimpanan": "5 GB storage",
+ "25 GB penyimpanan": "25 GB storage",
+ "50 GB penyimpanan": "50 GB storage",
+ "Upload 10 GB/bulan": "10 GB uploads/month",
+ "Upload 25 GB/bulan": "25 GB uploads/month",
+ "Upload 50 GB/bulan": "50 GB uploads/month",
+ "Semua paket mendukung 5 platform.": "Every plan supports 5 platforms.",
+ "Ukuran file maksimal di semua paket: 1 GB per posting, 5 GB di library.": "Maximum file size on every plan: 1 GB per post, 5 GB in the library.",
  "Team pool menghitung orang unik selain Owner di semua brand, termasuk undangan yang belum diterima.": "The team pool counts unique people other than the Owner across all brands, including invitations not yet accepted.",
- "Paket berbayar dibayar sekali, tanpa perpanjangan otomatis.": "Paid plans are paid once, with no automatic renewal.",
  "Pilih sesuai jumlah brand dan timmu.": "Pick the plan that fits your brands and team.",
  "Bayar bulanan atau tahunan. Paket tahunan hemat hingga 20%.": "Pay monthly or annually. Annual plans save up to 20%.",
  "Periode pembayaran": "Billing period",
