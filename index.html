@@ -97,6 +97,14 @@ h3{font-size:clamp(20px,1.8vw,24px);font-weight:700;letter-spacing:-.02em;line-h
 .hero-in{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:center;column-gap:clamp(32px,4vw,64px);min-height:calc(clamp(700px,100svh,960px) + var(--fade) * .6);padding:calc(84px + clamp(32px,4vw,56px)) 0 calc(clamp(64px,7vw,104px) + var(--fade) * .6) max(5vw,16px,calc((100vw - 1200px) / 2))}
 .hero h1{font-size:clamp(38px,5.6vw,80px);line-height:.95;letter-spacing:-.025em;text-transform:uppercase;max-width:none}
 .hero h1 .ln{display:block}
+/* Gradien judul: makin hangat ke bawah. Satu gradien untuk ketiga baris (tiap baris memakai sepertiganya),
+   jadi baris 1 putih, baris 2 mulai peach, baris 3 aprikot. Browser tanpa background-clip:text tetap putih. */
+@supports (-webkit-background-clip:text) or (background-clip:text){
+  .hero h1 .ln>span{background-image:linear-gradient(180deg,#fff 0%,#fff 30%,#ffe1d2 62%,#ffbc98 100%);background-size:100% 300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero h1 .ln:nth-child(2)>span{background-position:0 50%}
+  .hero h1 .ln:nth-child(3)>span{background-position:0 100%}
+}
+@media (forced-colors:active){.hero h1 .ln>span{background:none;-webkit-text-fill-color:currentColor}}
 .hero .lead{color:#fff;opacity:.95;margin:clamp(18px,2vw,26px) 0 0;max-width:38ch}
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;margin-top:clamp(24px,2.6vw,32px)}
 .plats{display:flex;list-style:none;margin:0;padding:0}
